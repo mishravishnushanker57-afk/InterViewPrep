@@ -1,0 +1,22 @@
+# Environment files
+**/.env
+**/.env.*
+!.env.example
+
+# Dependencies
+**/node_modules/
+
+# Build files
+**/dist/
+**/dist-ssr/
+
+# Firebase credentials
+**/serviceAccountKey.json
+
+# Logs
+*.log
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
