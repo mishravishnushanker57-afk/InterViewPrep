@@ -4,9 +4,9 @@ import dotenv from "dotenv"
 dotenv.config();
 
 const llm = new ChatGroq({
-    model: "llama-3.3-70b-versatile",
+    model: "qwen/qwen3.8-27b",
     temperature: 0.2,
-    maxTokens: 2800,
+    maxTokens: 2200,
     maxRetries: 3,
     // other params...
 })

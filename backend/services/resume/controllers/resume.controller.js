@@ -4,6 +4,7 @@ import { resumeAgent } from "../agents/resume.agent.js";
 import Resume from "../models/resume.models.js";
 import redis from "../../../shared/redis/redis.js";
 import fs from "fs/promises";
+import { unlink } from "node:fs/promises";
 
 export const uploadResume = async (req, res) => {
     const file = req.file;
@@ -53,7 +54,7 @@ export const uploadResume = async (req, res) => {
             JSON.stringify(resume)
         );
 
-        await fs.unlinkSync(file.path);
+        await unlink(file.path);
 
         return res.status(200).json({
             success: true,
@@ -65,7 +66,7 @@ export const uploadResume = async (req, res) => {
         console.log(error);
 
         if (file) {
-            await fs.unlinkSync(file.path).catch(() => {});
+            await unlink(file.path).catch(() => {});
         }
 
         return res.status(500).json({

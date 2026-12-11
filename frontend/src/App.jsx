@@ -3,10 +3,16 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import { getCurrentUser } from './apis/user.api'
+import Scorer from "./pages/Scorer";
+import { getResume } from './apis/resume.api'
+import { useDispatch } from 'react-redux'
+import { setResume } from './redux/resumeSlice'
+import ResumeBuilder from './pages/ResumeBuilder'
 
 const App = () => {
   const [user,setUser]=useState(null)
   const [loading,setLoading]= useState(true)
+  const dispatch= useDispatch()
 
    useEffect(()=>{
     const getUser = async () =>{
@@ -18,6 +24,22 @@ const App = () => {
     getUser()
 
    },[])
+
+
+
+
+   useEffect(()=>{
+    const getResumeData = async () =>{
+      const result= await getResume()
+     dispatch(setResume(result.data))
+    
+    }
+    getResumeData()
+
+   },[])
+
+
+
 
    if(loading){
     return(
@@ -41,10 +63,15 @@ const App = () => {
     
     <Route path='/dashboard' element={ user ? <Dashboard user={user}  setUser={setUser}/> : <Navigate to="/" replace/>}/>
 
-    <Route path='/scorer' element={
+    <Route path='/resume-scorer' element={
       user ? <Scorer user={user} setUser={setUser}/>
       : <Navigate to= "/" replace/>
     }/>
+
+<Route path="/resume" element={
+  user ? <ResumeBuilder user={user} setUser={setUser} />
+  : <Navigate to="/" replace />
+} />
 
   </Routes>
 
