@@ -325,6 +325,115 @@ function ResumeForem({ step, data, setData }) {
     );
   }
 
+  
+  if (step === 7) {
+    return (
+      <div className="space-y-5">
+  
+        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+          <h3 className="font-semibold text-gray-800">
+            Achievements & Certifications
+          </h3>
+          <p className="mt-1 text-sm text-gray-500">
+            Highlight your awards, coding achievements, certifications and
+            important milestones.
+          </p>
+        </div>
+  
+        {data.achievements.map((item, index) => (
+          <div
+            key={index}
+            className="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-gray-800">
+                  Achievement {index + 1}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  Add details about your accomplishment
+                </p>
+              </div>
+  
+              <button
+                type="button"
+                onClick={() => removeEntry("achievements", index)}
+                className="rounded-lg px-3 py-2 text-sm font-medium text-red-500 transition hover:bg-red-50"
+              >
+                Remove
+              </button>
+            </div>
+  
+            <Input
+              label="Achievement / Certification Title"
+              placeholder="e.g. Google Cloud Certified, Hackathon Winner"
+              value={item.title}
+              onChange={(v) =>
+                updateEntry("achievements", index, "title", v)
+              }
+            />
+  
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Organization / Issuer"
+                placeholder="e.g. Google, Codeforces, SIH"
+                value={item.issuer}
+                onChange={(v) =>
+                  updateEntry("achievements", index, "issuer", v)
+                }
+              />
+  
+              <Input
+                label="Date / Year"
+                placeholder="e.g. 2025"
+                value={item.date}
+                onChange={(v) =>
+                  updateEntry("achievements", index, "date", v)
+                }
+              />
+            </div>
+  
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700">
+                Description
+              </label>
+              <textarea
+                rows={3}
+                value={item.description}
+                onChange={(e) =>
+                  updateEntry(
+                    "achievements",
+                    index,
+                    "description",
+                    e.target.value
+                  )
+                }
+                placeholder="Briefly describe what you achieved..."
+                className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-black focus:ring-2 focus:ring-gray-100"
+              />
+            </div>
+          </div>
+        ))}
+  
+        <button
+          type="button"
+          onClick={() =>
+            addEntry("achievements", {
+              title: "",
+              issuer: "",
+              date: "",
+              description: "",
+            })
+          }
+          className="w-full rounded-xl border-2 border-dashed border-gray-300 py-4 font-semibold text-gray-600 transition hover:border-black hover:bg-gray-50 hover:text-black"
+        >
+          + Add Achievement / Certification
+        </button>
+      </div>
+    );
+  }
+  
+
   return null;
 }
 

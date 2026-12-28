@@ -20,3 +20,6 @@
 .vscode/
 .idea/
 .DS_Store
+**/coverage/
+**/*.pem
+**/*.key

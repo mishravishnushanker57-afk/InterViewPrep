@@ -1,5 +1,5 @@
 
-import React, { useRef, useState } from "react";
+import React, { useRef, useState ,useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
@@ -18,6 +18,7 @@ import {
 import api from "../utils/axios";
 import { useDispatch, useSelector } from "react-redux";
 import { setResume } from "../redux/resumeSlice";
+import { useCoins } from "../apis/user.api";
 
 const Navbar = ({ label }) => {
     const navigate = useNavigate();
@@ -161,9 +162,10 @@ const ScoreRing = ({ score = 0 }) => {
 
 
 
-function Scorer() {
+function Scorer({user,setUser}) {
     const navigate = useNavigate();
     const fileInputRef = useRef(null);
+  
 
     const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -173,6 +175,7 @@ function Scorer() {
 
     const dispatch = useDispatch()
     const {resume} = useSelector((state)=>state.resume)
+
 
 
     const selectFile = (selectedFile) => {
@@ -220,46 +223,71 @@ function Scorer() {
         }
     };
 
+    
     const uploadResume = async () => {
         if (!file) {
             setError(true);
             setMessage("Please select your resume first.");
             return;
         }
-
+    
         try {
             setLoading(true);
-            setMessage("");
             setError(false);
-
+            setMessage("");
+    
+            // 3. Prepare resume
             const formData = new FormData();
             formData.append("resume", file);
-
+    
+            // 4. Upload resume
             const response = await api.post(
                 "/api/resume/upload",
                 formData
             );
-            dispatch(setResume(response?.data?.data))
-
-           //console.log("Resume analysis:", response.data);
-
+    
+            // 5. Store resume analysis in Redux
+            dispatch(setResume(response?.data?.data));
+    
+            // 6. Show success message
             setMessage(
                 response.data?.message ||
                 "Your resume has been analyzed successfully!"
             );
 
+            // 1. Deduct 20 coins
+            const coinResponse = await useCoins({
+                action: "resume-scorer"
+            });
+    
+            if (!coinResponse?.success) {
+                throw new Error(
+                    coinResponse?.message || "Coin deduction failed."
+                );
+            }
+    
+            // 2. Update frontend user state
+            setUser((prev) => ({
+                ...prev,
+                interviewCoin: coinResponse?.interviewCoin
+            }));
+    
         } catch (err) {
             console.error("Resume upload error:", err);
-
+    
             setError(true);
+    
             setMessage(
                 err.response?.data?.message ||
+                err.message ||
                 "Something went wrong while analyzing your resume."
             );
+    
         } finally {
             setLoading(false);
         }
     };
+    
 
  //if(RESUME IS THERE)
 
