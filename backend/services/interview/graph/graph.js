@@ -1,47 +1,34 @@
+
+import { StateGraph, END } from "@langchain/langgraph";
 import InterviewState from "./state.js";
-import { interviewNode } from "./nodes.js";
-import { StateGraph, START, END } from "@langchain/langgraph";
-import { interviewAgent } from "../agents/interview.agent.js";  
-import { feedbackAgent } from "../agents/feedback.agent.js";
 
-function router(state){
-    switch (state.action){
-        case "start":
-            return "interviewAgent";
-            case "feedback":
-            return "feedbackAgent";
-            default: return END;
-    }
-}
+import {
+    feedbackNode,
+    interviewNode,
+    summaryNode,
+} from "./nodes.js";
 
-function feedbackRouter(state){
-    if(state.completed){
-        return "summaryAgent";
-    }
-}
+const workflow = new StateGraph(InterviewState)
+    .addNode("feedback", feedbackNode)
+    .addNode("interview", interviewNode)
+    .addNode("summary", summaryNode)
 
-const interviewGraph = new StateGraph(InterviewState)
-    .addNode("interviewAgent" , interviewNode)
-    .addNode("feedbackAgent", feedbackNode)
-    .addNode("summaryAgent" , summaryNode )
-     
-    .addConditionalEdges(START,
-        router,{
-            interviewAgent : "interviewAgent",
-            feedbackAgent: "feedbackAgent"
+    .addEdge("__start__", "feedback")
+
+    .addEdge("feedback", "interview")
+
+    .addConditionalEdges(
+        "interview",
+        (state) =>
+            state.action === "complete" ? "summary" : END,
+        {
+            summary: "summary",
+            [END]: END,
         }
     )
 
-    .addEdge("interviewAgent", END)
-    .addConditionalEdges("feedbackAgent", feedbackRouter, {
-        summaryAgent: "summaryAgent",
-        [END]: END
-    }
-    .addEdge("summaryAgent", END)
+    .addEdge("summary", END);
 
-);
-   
+const interviewGraph = workflow.compile();
 
-const graph = interviewGraph.compile();
-
-export default graph;
+export default interviewGraph;

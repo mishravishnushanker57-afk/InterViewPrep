@@ -1,75 +1,48 @@
-const summaryPrompt =({ role ,type, questions}) => `You are an expert technical interviewer and hiring manager.
 
-Analyze the complete interview.
+const summaryPrompt = ({ role, type, questions = [] }) => {
+    const interviewData = questions.map((item, index) => ({
+        questionNumber: index + 1,
+        question: item.question,
+        topic: item.topic,
+        questionType: item.questionType,
+        difficulty: item.difficulty,
+        answer: item.userAnswer,
+        feedback: item.feedback,
+    }));
 
-Interview Type
+    return `
+You are a senior ${type === "hr" ? "HR" : "Technical"} interviewer.
 
-${type}
+Prepare a detailed interview performance report.
 
-Target Role
+Candidate Role: ${role}
+Interview Type: ${type}
 
-${role}
+INTERVIEW DATA:
+${JSON.stringify(interviewData, null, 2)}
 
-Interview Questions and Feedback
-
-${JSON.stringify(questions)}
-
---------------------------------------------------
-
-Generate a final interview report.
-
-Rules
-
-Use all feedback and answers.
-
-Do not invent information.
-
-Overall score should be between 0-100.
-
-Strengths should contain 3-5 points.
-
-Weaknesses should contain 3-5 points.
-
-Recommendations should contain 5 actionable improvements.
-
-Summary should be 80-120 words.
-
---------------------------------------------------
-
-Return ONLY valid JSON.
-
-Example
+Return VALID JSON only:
 
 {
-  "overallScore":82,
-
-  "summary":"The candidate demonstrated strong backend development fundamentals with good understanding of REST APIs and authentication. Communication was clear but system design explanations lacked depth.",
-
-  "strengths":[
-      "Good communication",
-      "Strong Node.js knowledge",
-      "Clear API understanding"
-  ],
-
-  "weaknesses":[
-      "Weak system design",
-      "Limited optimization knowledge",
-      "Need better examples"
-  ],
-
-  "recommendations":[
-      "Practice system design",
-      "Solve more coding problems",
-      "Learn Docker",
-      "Improve database optimization",
-      "Use real-world examples while answering"
-  ]
+    "overallScore": 0,
+    "strengths": [],
+    "weaknesses": [],
+    "recommendations": [],
+    "summary": ""
 }
 
-
-
-
-...........................................................................
-
+RULES:
+1. overallScore must be between 0 and 100.
+2. Evaluate the candidate based on their actual answers.
+3. Consider question difficulty and feedback scores.
+4. Identify at least 3 strengths where evidence exists.
+5. Identify at least 3 weaknesses where evidence exists.
+6. Provide exactly 5 practical recommendations.
+7. Do not invent skills or experience.
+8. Summary should be a concise paragraph covering overall performance.
+9. Be honest, constructive and realistic.
+10. Return JSON only. No markdown.
 `;
+};
+
 export default summaryPrompt;

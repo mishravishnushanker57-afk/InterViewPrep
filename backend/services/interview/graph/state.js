@@ -3,29 +3,31 @@ import { Annotation } from "@langchain/langgraph";
 
 const InterviewState = Annotation.Root({
 
-    // Candidate information
+    // Candidate details
     user: Annotation(),
     role: Annotation(),
     type: Annotation(),
     resume: Annotation(),
     useResume: Annotation(),
 
-    // Interview configuration
-    questions: Annotation(),
-    currentQuestion: Annotation(),
-    difficulty: Annotation(),
-    timer: Annotation(),
-
     // Conversation
     messages: Annotation(),
+    questions: Annotation(),
+    currentQuestion: Annotation(),
     userAnswer: Annotation(),
-    followUps: Annotation(),
+
+    // Adaptive progression
+    currentTopic: Annotation(),
+    mainQuestionIndex: Annotation(),
+    followUpCount: Annotation(),
+    maxFollowUpsPerTopic: Annotation(),
+    difficulty: Annotation(),
 
     // Evaluation
     feedback: Annotation(),
     report: Annotation(),
 
-    // Workflow control
+    // Control
     action: Annotation(),
     completed: Annotation(),
 });

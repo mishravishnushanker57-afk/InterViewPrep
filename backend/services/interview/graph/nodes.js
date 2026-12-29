@@ -3,53 +3,55 @@ import { interviewAgent } from "../agents/interview.agent.js";
 import { feedbackAgent } from "../agents/feedback.agent.js";
 import { summaryAgent } from "../agents/summary.agent.js";
 
-// 1. Generate interview questions
-export async function interviewNode(state) {
-
-    const questions = await interviewAgent({
-        user: state.user,
-        role: state.role,
-        resume: state.resume,
-        useResume: state.useResume,
-        type: state.type,
-    });
-
-    return {
-        questions,
-        currentQuestion: 0,
-        completed: false,
-    };
-}
-
-// 2. Evaluate user's answer
-export async function feedbackNode(state) {
+export const feedbackNode = async (state) => {
+    const current = state.questions[state.currentQuestion];
 
     const feedback = await feedbackAgent({
         role: state.role,
         type: state.type,
-        question: state.currentQuestion,
-        userAnswer: state.userAnswer,
+        question: current.question,
+        answer: state.userAnswer,
+        difficulty: current.difficulty,
+        topic: current.topic,
+    });
+
+    return { feedback };
+};
+
+export const interviewNode = async (state) => {
+    const result = await interviewAgent({
+        role: state.role,
+        type: state.type,
         resume: state.resume,
+        useResume: state.useResume,
+        messages: state.messages,
+        currentTopic: state.currentTopic,
+        mainQuestionIndex: state.mainQuestionIndex,
+        followUpCount: state.followUpCount,
+        maxFollowUpsPerTopic: state.maxFollowUpsPerTopic,
+        feedback: state.feedback,
     });
 
     return {
-        feedback,
+        action: result.action,
+        nextQuestion: result.message,
+        currentTopic: result.topic || state.currentTopic,
+        mainQuestionIndex: result.mainQuestionIndex,
+        followUpCount: result.followUpCount,
+        difficulty: result.difficulty,
+        completed: result.completed,
     };
-}
+};
 
-// 3. Generate final interview report
-export async function summaryNode(state) {
-
+export const summaryNode = async (state) => {
     const report = await summaryAgent({
         role: state.role,
         type: state.type,
         questions: state.questions,
-        feedback: state.feedback,
-        resume: state.resume,
     });
 
     return {
         report,
         completed: true,
     };
-}
+};
